@@ -1,66 +1,57 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client"
+import "./globals.css"
+import Cell from "./compo/cell";
+import { useState, useEffect } from "react";
+function Home() {
+  const winner = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6]
+  ]
+  const [cell, setCell] = useState(["", "", "", "", "", "", "", "", ""]);
+  const [turn, setTurn] = useState("X");
+  const [winners, setWinners] = useState("");
 
-export default function Home() {
+  useEffect(() => {
+    winner.forEach((item) => {
+      const Owin = item.every((index) => cell[index] === "O")
+      const Xwin = item.every((index) => cell[index] === "X")
+      if (Owin) {
+        setWinners("O wins")
+      }
+      if (Xwin) {
+        setWinners("X wins")
+      }
+    })
+    if ((cell.every((item) => item != "")) && (!winners)) {
+      setWinners("draw")
+    }
+  }, [cell, winners])
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="page">
+      <h1>X O</h1>
+      <div className="all">
+        <div className="board">
+          {cell.map((item, index) =>
+          (<Cell id={index}
+            turn={turn}
+            setTurn={setTurn}
+            key={index}
+            setCell={setCell}
+            cell={cell}
+            winners={winners} />)
+          )}
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
+      <div>{winners}</div>
+      <div>{winners ? "" : `it's now ${turn} turn!`}</div>
     </div>
   );
 }
+export default Home;
+
